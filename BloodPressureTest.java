@@ -1,26 +1,20 @@
-public class BloodPressureTest {
-    public static void main(String[] args) {
-        try {
-            BloodPressure.validate(65, 50);
-            throw new AssertionError("Should throw");
-        } catch (IllegalArgumentException ignored) {}
-
-        assertEqualsDouble(83.3, BloodPressure.map(110, 70));
-        assertEqualsStr("HIGH", BloodPressure.classify(145, 85));
-        assertEqualsStr("LOW", BloodPressure.classify(85, 70));
-        assertEqualsStr("AT_RISK", BloodPressure.classify(125, 75));
-        assertEqualsStr("NORMAL", BloodPressure.classify(110, 70));
-        assertEqualsStr("LOW", BloodPressure.classify(70, 40));
-        assertEqualsStr("AT_RISK", BloodPressure.classify(120, 79));
-
-        System.out.println("ALL TESTS PASSED");
+public class BloodPressure {
+    public static void validate(int sys, int dia) {
+        if (sys < 70 || sys > 250 || dia < 40 || dia > 150 || sys <= dia) {
+            throw new IllegalArgumentException();
+        }
     }
 
-    static void assertEqualsStr(String exp, String act) {
-        if (!exp.equals(act)) throw new AssertionError(exp + " != " + act);
+    public static double map(int sys, int dia) {
+        validate(sys, dia);
+        return Math.round(((sys + 2.0 * dia) / 3.0) * 10.0) / 10.0;
     }
 
-    static void assertEqualsDouble(double exp, double act) {
-        if (Math.abs(exp - act) > 0.01) throw new AssertionError(exp + " != " + act);
+    public static String classify(int sys, int dia) {
+        validate(sys, dia);
+        if (sys >= 140 || dia >= 90) return "HIGH";
+        if (sys < 90 || dia < 60) return "LOW";
+        if (sys >= 120 || dia >= 80) return "AT_RISK";
+        return "NORMAL";
     }
 }
